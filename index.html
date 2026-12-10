@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analog Clock</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #f1f5f9;
+      font-family: system-ui, sans-serif;
+    }
+
+    .clock {
+      position: relative;
+      width: min(80vw, 320px);
+      aspect-ratio: 1;
+      border: 10px solid #1e293b;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 12px 30px rgb(15 23 42 / 15%), inset 0 0 0 5px #e2e8f0;
+    }
+
+    .tick {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2px;
+      height: 7px;
+      border-radius: 2px;
+      background: #64748b;
+      transform: translate(-50%, -50%) rotate(var(--rotation))
+        translateY(calc(-1 * min(36vw, 137px)));
+    }
+
+    .tick.major {
+      width: 3px;
+      height: 11px;
+      background: #1e293b;
+    }
+
+    .number {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      color: #0f172a;
+      font-size: clamp(1rem, 5vw, 1.4rem);
+      font-weight: 600;
+      line-height: 1;
+      transform:
+        rotate(calc(var(--hour) * 30deg))
+        translateY(calc(-1 * min(31vw, 118px)))
+        rotate(calc(var(--hour) * -30deg));
+    }
+
+    .hand {
+      position: absolute;
+      z-index: 1;
+      bottom: 50%;
+      left: 50%;
+      border-radius: 999px;
+      transform: translateX(-50%) rotate(var(--angle));
+      transform-origin: 50% 100%;
+    }
+
+    .hour-hand {
+      width: 8px;
+      height: 27%;
+      background: #0f172a;
+    }
+
+    .minute-hand {
+      width: 5px;
+      height: 37%;
+      background: #334155;
+    }
+
+    .second-hand {
+      z-index: 2;
+      width: 2px;
+      height: 40%;
+      background: #ef4444;
+    }
+
+    .center {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #ef4444;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="clock" id="clock" role="img" aria-label="Analog clock">
+      <span class="number" style="--hour: 12" aria-hidden="true">12</span>
+      <span class="number" style="--hour: 1" aria-hidden="true">1</span>
+      <span class="number" style="--hour: 2" aria-hidden="true">2</span>
+      <span class="number" style="--hour: 3" aria-hidden="true">3</span>
+      <span class="number" style="--hour: 4" aria-hidden="true">4</span>
+      <span class="number" style="--hour: 5" aria-hidden="true">5</span>
+      <span class="number" style="--hour: 6" aria-hidden="true">6</span>
+      <span class="number" style="--hour: 7" aria-hidden="true">7</span>
+      <span class="number" style="--hour: 8" aria-hidden="true">8</span>
+      <span class="number" style="--hour: 9" aria-hidden="true">9</span>
+      <span class="number" style="--hour: 10" aria-hidden="true">10</span>
+      <span class="number" style="--hour: 11" aria-hidden="true">11</span>
+      <span class="hand hour-hand" id="hour-hand" aria-hidden="true"></span>
+      <span class="hand minute-hand" id="minute-hand" aria-hidden="true"></span>
+      <span class="hand second-hand" id="second-hand" aria-hidden="true"></span>
+      <span class="center" aria-hidden="true"></span>
+    </div>
+  </main>
+
+  <script>
+    const clock = document.getElementById("clock");
+    const hourHand = document.getElementById("hour-hand");
+    const minuteHand = document.getElementById("minute-hand");
+    const secondHand = document.getElementById("second-hand");
+
+    for (let tickNumber = 0; tickNumber < 60; tickNumber += 1) {
+      const tick = document.createElement("span");
+      tick.className = tickNumber % 5 === 0 ? "tick major" : "tick";
+      tick.style.setProperty("--rotation", `${tickNumber * 6}deg`);
+      tick.setAttribute("aria-hidden", "true");
+      clock.append(tick);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours() % 12;
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+
+      hourHand.style.setProperty("--angle", `${(hours + minutes / 60) * 30}deg`);
+      minuteHand.style.setProperty("--angle", `${(minutes + seconds / 60) * 6}deg`);
+      secondHand.style.setProperty("--angle", `${seconds * 6}deg`);
+      clock.setAttribute(
+        "aria-label",
+        `Analog clock showing ${now.toLocaleTimeString()}`
+      );
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
